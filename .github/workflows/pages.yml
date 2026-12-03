@@ -1,17 +1,17 @@
 name: pages
 
 # The site of Ceti, its book and the reference of its package, as cesia doc --site makes them from this commit: built for
-# each pull request, and published on GitHub Pages from main. It runs on the nightly Cesia, as its release gives it: the
+# each pull request, and published on GitHub Pages from main. It runs on the Cesia that cesia.toml asks for, as its release
+# gives it: the newest release of Cesia at or above that version, or the nightly one while that version isn't released, so
+# that the book is checked by a Cesia its readers can have, never by a nightly that lags behind or runs ahead of it. The
 # book uses the package as a program does, use deps/www-celestial/ceti/src/browser, which cesia doc --site reads from the
 # project itself since Cesia 1.2. A block of the book that doesn't check, a [Name] that leads nowhere, or a French page that
-# drifts from its English one stops the build, and the site in place stays as it was. Until Cesia has a nightly release,
-# there is nothing to build with, and the build says so; any other failure of its download, as an error of the API, stops
-# the build, so that a pull request that breaks the book never shows green.
+# drifts from its English one stops the build, and the site in place stays as it was; so does a failed download of Cesia.
 on:
   push:
     branches: [main]
   pull_request:
-  # By hand too, Run workflow on main: the site again, with a new nightly Cesia.
+  # By hand too, Run workflow on main: the site again, with a new release of Cesia.
   workflow_dispatch:
 
 permissions:
@@ -29,38 +29,30 @@ jobs:
       built: ${{ steps.site.outputs.built }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Cesia nightly
+      - name: Cesia
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           archive=cesia-linux-x86_64.tar.gz
-          if ! gh release download nightly --repo www-celestial/cesia-lang --pattern "$archive*" --dir download 2> "$RUNNER_TEMP/download.err"; then
-            cat "$RUNNER_TEMP/download.err" >&2
-            if grep -q "release not found" "$RUNNER_TEMP/download.err"; then
-              echo "Cesia has no nightly release yet: nothing to build the site with."
-              echo "NO_CESIA=1" >> "$GITHUB_ENV"
-              exit 0
-            fi
-            echo "::error::The download of the nightly Cesia failed: the site is neither built nor checked."
-            exit 1
-          fi
+          need=$(sed -n 's/^cesia = "\(.*\)"$/\1/p' cesia.toml)
+          newest=$(gh release list --repo www-celestial/cesia-lang --limit 100 --json tagName --jq '.[].tagName' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          if [ -n "$newest" ] && [ "$(printf '%s\n%s\n' "$need" "${newest#v}" | sort -V | head -1)" = "$need" ]; then tag=$newest; else tag=nightly; fi
+          echo "cesia.toml asks for Cesia $need: $tag"
+          gh release download "$tag" --repo www-celestial/cesia-lang --pattern "$archive*" --dir download
           (cd download && [ "$(sha256sum "$archive" | cut -d' ' -f1)" = "$(cut -d' ' -f1 < "$archive.sha256")" ])
           mkdir -p "$HOME/.cesia"
           tar -xzf "download/$archive" -C "$HOME/.cesia"
           echo "$HOME/.cesia/bin" >> "$GITHUB_PATH"
       - name: Site
         id: site
-        if: env.NO_CESIA != '1'
         run: |
           cesia version
           cesia doc --site _site
           echo "built=1" >> "$GITHUB_OUTPUT"
       # What the build keeps for itself: what lets the next build skip a page that didn't change, and the tabs it checked.
       - name: Only the pages
-        if: env.NO_CESIA != '1'
         run: rm -rf _site/.pages _site/.reference _site/.book _site/.tabs
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
-        if: env.NO_CESIA != '1'
         with:
           path: _site
 

@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (2026-12-03)
 
-No release yet: this is what `main` holds, which the README's `v0.1.0` names. Ceti needs Cesia 1.2, the first with a
-WebSocket client, and Firefox. Versions below v1.0.0 are experimental: the API may still change with what real tests teach.
+The first release: `cesia pkg add github.com/www-celestial/ceti@v0.1.0 src/browser`. Ceti needs Cesia 1.3 (its WebSocket
+client came in 1.2, and the guide writes `x!`, which came in 1.3) and Firefox. Versions below v1.0.0 are experimental: the
+API may still change with what real tests teach.
 
 Ceti drives Firefox from a Cesia program or test through WebDriver BiDi, the W3C protocol of browser automation, which
 Firefox serves itself: no Node, no driver program, no download of a browser.
