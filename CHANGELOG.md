@@ -1,14 +1,5 @@
 # Changelog
 
-## Unreleased
-
-### Tests
-
-- `tests/noisy-firefox.sh` sets its trap of the TERM signal before it says where it listens. Ceti sends the signal as
-  soon as it has read that line, and a shell that hadn't set its trap yet ended at once, its output closed, so
-  `isQuitStopsReadingFirst` read `Ok([])` instead of a cancelled read: 2 runs in 20 on a quiet machine, 8 to 10 in 20 on
-  one core, whatever the Cesia; none in 40 since.
-
 ## 0.1.0 (2026-12-03)
 
 The first release: `cesia pkg add github.com/www-celestial/ceti@v0.1.0 src/browser`. Ceti needs Cesia 1.3 (its WebSocket
