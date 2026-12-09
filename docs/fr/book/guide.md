@@ -89,8 +89,8 @@ il enregistre ses modules intégrés, crée ses bases de données, et remplit so
 où il garde les scripts de sa propre interface, compilés, pour les démarrages suivants. Ceti fait ce travail une fois par
 dossier. Au premier démarrage dans `work/firefox`, il démarre Firefox sur un profil vide, headless, ouvre la session et la
 ferme, avant toute page ; il garde ce profil comme template,
-`work/firefox/template-Mozilla-Firefox-159.0-20261027034604-20261027034604`. Chaque démarrage le copie ensuite, environ
-36 MB en 21 ms, et Firefox est prêt en environ 1,0 s au lieu de 2,1 s ([Vitesse](speed.md#le-template-de-profil)).
+`work/firefox/template-Mozilla-Firefox-159.0-20261027034604-20261027034604`. Chaque démarrage le copie ensuite,
+et Firefox est prêt en environ une seconde au lieu de deux.
 
 - **Il ne contient le travail d'aucune page.** Le démarrage qui le crée n'ouvre aucune page, et Ceti enlève ce que ce
   démarrage a laissé qui lui est propre avant de le garder : son verrou, son cache HTTP, sa télémétrie, ses rapports de

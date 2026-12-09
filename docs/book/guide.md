@@ -83,7 +83,7 @@ registers its built-in modules, makes its databases, and fills its **startup cac
 own interface, compiled, for the next starts. Ceti does that work once per folder. At the first start in `work/firefox`,
 it starts Firefox on an empty profile, headless, opens the session and closes it, before any page; it keeps that profile
 as the template, `work/firefox/template-Mozilla-Firefox-159.0-20261027034604-20261027034604`. Each start then copies
-it, about 36 MB in 21 ms, and Firefox is ready in about 1.0 s instead of 2.1 s ([Speed](speed.md#the-template-profile)).
+it, and Firefox is ready in about a second instead of two.
 
 - **It holds no page's work.** The start that makes it opens no page, and Ceti removes what that start left that is its
   own before it keeps it: its lock, its HTTP cache, its telemetry, its crash reports, its session, and the list of files
