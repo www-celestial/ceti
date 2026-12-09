@@ -278,13 +278,17 @@ end
 defn finder(args, p, wait)
   (** Calls the finder of the page's document with args: its remote value. The first call in a document finds no
       finder in its sandbox, so Ceti puts it there, once: a preload script would do it for each document, at a cost
-      of 2.7 ms for each Go, measured, where most documents need it once. *)
+      of 2.7 ms for each Go, measured, where most documents need it once. A navigation that brings its document
+      between the two calls leaves the new one without it: Ceti puts it there too, three times at most, then gives
+      the undefined, which seek reads as a page gone away. *)
   got = callFunction(finderJs, args, p, wait)?
-  if got.type != "undefined"
-    return result.Ok(got)
+  tries = 0
+  while got.type == "undefined" and tries < 3
+    callFunction(installJs, [], p, answerTime)?
+    got = callFunction(finderJs, args, p, wait)?
+    tries += 1
   end
-  callFunction(installJs, [], p, answerTime)?
-  callFunction(finderJs, args, p, wait)
+  result.Ok(got)
 end
 
 defn seek(selector, mode, p, timeout, arg = "")
@@ -301,6 +305,10 @@ defn seek(selector, mode, p, timeout, arg = "")
       return result.Ok(got)
     end
     seen = fromRemote(got)?
+    if value.IsMissing(seen)
+      (* No finder in the document even once put there: new documents keep coming, as the page went away. *)
+      seen = {left: true}
+    end
     if dict.Has("bad", seen)
       bug.Panic("$(says(selector)) is no CSS selector: $(seen.bad)")
     else if dict.Has("bug", seen)
