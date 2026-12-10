@@ -54,7 +54,7 @@ font d'une exécution quelque chose qu'on peut suivre des yeux :
 - `headless = false` montre la fenêtre de Firefox ;
 - `slow = 0.5` attend une demi-seconde avant chaque action (une navigation, un clic, une touche, un fichier donné à un
   formulaire, la réponse à un dialogue), et jamais avant une étape qui ne fait que lire la page, pour que les attentes
-  des locators gardent leur rythme ; n'importe quel nombre de secondes de 0 à 60, comme le `slowMo` de Playwright ;
+  des locators gardent leur rythme ; n'importe quel nombre de secondes de 0 à 60 ;
 - `devtools = true` ouvre les outils de développement de Firefox (les *developer tools* : sa console, son panneau du
   réseau) dans cette fenêtre, dès la première page (il faut `headless = false` : un Firefox sans fenêtre n'a nulle part
   où les montrer).
@@ -64,7 +64,6 @@ d'accueil. Lancez ce test seul, en le regardant :
 
 ```cesia norun
 use deps/www-celestial/ceti/src/browser
-use std/result
 
 defn isSignUpGreets()
   browser.Firefox(defn (b)
@@ -72,7 +71,7 @@ defn isSignUpGreets()
     browser.Go("http://127.0.0.1:8080/signup", p)?
     browser.Type("#name", "Ada Martin", p)?
     browser.Click(browser.ByRole("button", name = "Sign up"), p)?
-    result.Ok(browser.Text("#greeting", p)? == "Welcome, Ada Martin")
+    browser.Text("#greeting", p)? == "Welcome, Ada Martin"
   end, ".cesia/firefox", headless = false, slow = 0.5, devtools = true)
 end
 ```

@@ -50,7 +50,7 @@ turn a run into something you can watch:
 - `headless = false` shows Firefox's window;
 - `slow = 0.5` waits half a second before each action (a navigation, a click, a key, a file given to a form, the answer to
   a dialog), and never before a step that only reads the page, so that the waits of the locators keep their pace; any
-  number of seconds from 0 to 60, as Playwright's `slowMo`;
+  number of seconds from 0 to 60;
 - `devtools = true` opens Firefox's developer tools in that window, its console and its network panel, from the first
   page on (it needs `headless = false`: a headless Firefox has nowhere to show them).
 
@@ -59,7 +59,6 @@ alone, watched:
 
 ```cesia norun
 use deps/www-celestial/ceti/src/browser
-use std/result
 
 defn isSignUpGreets()
   browser.Firefox(defn (b)
@@ -67,7 +66,7 @@ defn isSignUpGreets()
     browser.Go("http://127.0.0.1:8080/signup", p)?
     browser.Type("#name", "Ada Martin", p)?
     browser.Click(browser.ByRole("button", name = "Sign up"), p)?
-    result.Ok(browser.Text("#greeting", p)? == "Welcome, Ada Martin")
+    browser.Text("#greeting", p)? == "Welcome, Ada Martin"
   end, ".cesia/firefox", headless = false, slow = 0.5, devtools = true)
 end
 ```
