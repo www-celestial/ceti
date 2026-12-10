@@ -1,0 +1,64 @@
+(* The steps of the first chapter, docs/book/basics.md, on its page, and the test it shows. Firefox starts in a kept
+   folder of this file's own, inside the one of tests/browser.test.ce, whose tests run at the same time and clean only
+   their own folder. *)
+use src/browser
+use std/fiber
+use std/http
+use std/list
+use std/net
+use std/result
+use std/value
+
+kept = ".cesia/firefox/basics"
+
+shop = "<title>Shop</title>
+<h1>Shop</h1>
+<button onclick=\"n.textContent = +n.textContent + 1\">Add one</button> <span id=n>0</span>
+<p><label>Name <input id=who></label></p>
+<button onclick=\"setTimeout(() => out.textContent = 'Hello, ' + who.value + '!', 500)\">Greet</button>
+<p id=out></p>
+<ul><li>Coffee</li><li>Tea</li></ul>"
+
+defn served(page)
+  (** The address of the page, served by this test on a free port of this machine. *)
+  l = net.Listen(0)?
+  fiber.Spawn(() -> http.Serve(http.App() then http.Get("/", r -> http.Html(page)), listener = l))
+  result.Ok("http://127.0.0.1:$(net.Port(l))/")
+end
+
+defn isBasicsSteps()
+  site = served(shop)?
+  browser.Firefox(defn (b)
+    p = browser.NewPage(b)?
+    browser.Go(site, p)?
+    title = browser.Eval("document.title", p)?
+    browser.Click(browser.ByRole("button", name = "Add one"), p)?
+    browser.Click(browser.ByRole("button", name = "Add one"), p)?
+    count = browser.Text("#n", p)?
+    browser.Type(browser.ByLabel("Name"), "Ana", p)?
+    typed = browser.Value(browser.ByLabel("Name"), p)?
+    items = browser.Texts("li", p)?
+    browser.Click(browser.ByRole("button", name = "Greet"), p)?
+    greeting = browser.Text("#out", p)?
+    never = browser.WaitFor("#total", p, timeout = 1)
+    shot = browser.Screenshot(p, of = "body")?
+    list.All([
+      title == "Shop", count == "2", typed == "Ana", value.Equal(items, ["Coffee", "Tea"]), greeting == "Hello, Ana!",
+      value.Equal(never, result.Err({Kind: "timeout", Message: "#total: no element matches after 1 s"})),
+      value.Len(shot) > 1000])
+  end, kept)
+end
+
+defn isGreetsByName()
+  page = "<p><label>Name <input id=who></label></p>
+<button onclick=\"out.textContent = 'Hello, ' + who.value + '!'\">Greet</button>
+<p id=out></p>"
+  site = served(page)?
+  browser.Firefox(defn (b)
+    p = browser.NewPage(b)?
+    browser.Go(site, p)?
+    browser.Type(browser.ByLabel("Name"), "Ana", p)?
+    browser.Click(browser.ByRole("button", name = "Greet"), p)?
+    browser.Text("#out", p)? == "Hello, Ana!"
+  end, kept)
+end

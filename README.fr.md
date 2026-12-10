@@ -67,6 +67,9 @@ Firefox et les vérifie comme le ferait un utilisateur, depuis un `cesia test`.
 
 ## Pour aller plus loin
 
+[Les bases](docs/fr/book/basics.md) montrent les choses les plus simples une à une : ouvrir une page, cliquer, taper,
+lire un texte, attendre quelque chose, faire une capture d'écran, et les mêmes étapes dans un test.
+
 [Le guide](docs/fr/book/guide.md) montre le reste, chaque fois avec un exemple : les pages, les onglets, les popups et
 les frames, trouver des éléments et attendre, les formulaires, la souris, les dialogues, la console et le réseau, les
 téléchargements, les captures d'écran et le PDF, les erreurs, et les tests.

@@ -67,6 +67,9 @@ editor you can write all of it in.
 
 ## Learn more
 
+[Basics](docs/book/basics.md) shows the simplest things one at a time: open a page, click, type, read a text, wait for
+something, take a screenshot, and the same steps in a test.
+
 [The guide](docs/book/guide.md) shows the rest, each with an example: pages, tabs, popups and frames, finding elements
 and waiting, forms, the mouse, dialogs, the console and the network, downloads, screenshots and PDF, errors, and tests.
 
