@@ -9,6 +9,11 @@ API may still change with what real tests teach.
 Ceti drives Firefox from a Cesia program or test through WebDriver BiDi, the W3C protocol of browser automation, which
 Firefox serves itself: no Node, no driver program, no download of a browser.
 
+- Find an element as a person would: by its role, its label, its text or its placeholder.
+- Answer, let through or block requests; handle dialogs.
+- Watch a run slowed down with `slow = 0.5`.
+- Ceti dials no address but 127.0.0.1.
+
 ### Watching a run
 
 - `browser.Firefox(f, dir, slow = 0.5)` waits that many seconds (0 to 60) before each action on a page, a navigation, a
